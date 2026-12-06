@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Investment Property Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+  <!-- Lock screen -->
+  <section id="lock" class="lock" aria-labelledby="lock-title">
+    <form id="lock-form" class="lock-card" autocomplete="on">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg>
+      </div>
+      <h1 id="lock-title">Investment Property Dashboard</h1>
+      <p class="muted">Private. Enter your password to unlock the listings.</p>
+      <input type="text" name="username" value="dashboard" autocomplete="username" hidden>
+      <label class="field">
+        <span>Password</span>
+        <input id="pw" type="password" autocomplete="current-password" required autofocus>
+      </label>
+      <label class="check"><input id="remember" type="checkbox" checked> Remember on this device</label>
+      <button class="btn btn-primary btn-block" type="submit" id="unlock-btn">Unlock</button>
+      <p id="lock-error" class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <!-- App -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="title">
+          <div class="brand-mark small" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg>
+          </div>
+          <div>
+            <h1>Investment Property Dashboard</h1>
+            <p class="muted small" id="updated"></p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="btn btn-ghost" id="settings-btn" type="button" title="Deal assumptions">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+            <span class="hide-sm">Assumptions</span>
+          </button>
+          <button class="btn btn-ghost" id="lock-btn" type="button" title="Lock">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9zm-8 0V7a3 3 0 0 1 6 0v2z"/></svg>
+            <span class="hide-sm">Lock</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="kpis" id="kpis" aria-label="Summary"></section>
+
+      <section class="section" aria-labelledby="picks-title">
+        <div class="section-head">
+          <h2 id="picks-title">Top picks</h2>
+          <p class="muted small">Biggest gap between the list price and your max offer, with solid comps. Passed deals are left out.</p>
+        </div>
+        <div class="picks" id="picks"></div>
+      </section>
+
+      <section class="section" aria-labelledby="all-title">
+        <div class="section-head row">
+          <h2 id="all-title">All properties <span class="count" id="count"></span></h2>
+          <div class="tabs" role="tablist" aria-label="View">
+            <button role="tab" class="tab active" data-view="cards" aria-selected="true">Cards</button>
+            <button role="tab" class="tab" data-view="table" aria-selected="false">Table</button>
+            <button role="tab" class="tab" data-view="map" aria-selected="false">Map</button>
+          </div>
+        </div>
+
+        <div class="filters" id="filters">
+          <input id="f-search" type="search" placeholder="Search address, city, notes" aria-label="Search">
+          <select id="f-county" aria-label="County"><option value="">All counties</option></select>
+          <select id="f-scope" aria-label="Rehab scope">
+            <option value="">Any scope</option>
+            <option value="light">Light rehab</option>
+            <option value="medium">Medium rehab</option>
+            <option value="heavy">Heavy rehab</option>
+          </select>
+          <select id="f-deal" aria-label="Deal">
+            <option value="">Any deal</option>
+            <option value="good">Under max offer</option>
+            <option value="close">Under or within 10%</option>
+          </select>
+          <select id="f-status" aria-label="Status">
+            <option value="active">Hide passed</option>
+            <option value="">All statuses</option>
+            <option value="new">New (no status)</option>
+            <option value="watching">Watching</option>
+            <option value="offered">Offered</option>
+            <option value="passed">Passed</option>
+          </select>
+          <select id="f-max" aria-label="Max price">
+            <option value="">Any price</option>
+            <option value="150000">Up to $150k</option>
+            <option value="200000">Up to $200k</option>
+            <option value="250000">Up to $250k</option>
+            <option value="300000">Up to $300k</option>
+            <option value="400000">Up to $400k</option>
+          </select>
+          <select id="f-sort" aria-label="Sort">
+            <option value="spread">Best spread</option>
+            <option value="price">Lowest price</option>
+            <option value="dom">Longest on market</option>
+            <option value="arv">Highest ARV</option>
+            <option value="newest">Newest</option>
+          </select>
+        </div>
+
+        <div id="view-cards" class="grid"></div>
+        <div id="view-table" class="table-wrap" hidden></div>
+        <div id="view-map" hidden>
+          <div id="map" class="map"></div>
+          <div class="legend small">
+            <span><i class="dot good"></i> Under max offer</span>
+            <span><i class="dot warn"></i> Within 10%</span>
+            <span><i class="dot bad"></i> Above max offer</span>
+            <span><i class="dot none"></i> No ARV</span>
+          </div>
+        </div>
+        <p class="empty muted" id="empty" hidden>No properties match these filters.</p>
+      </section>
+
+      <section class="section footnotes" id="footnotes"></section>
+    </main>
+  </div>
+
+  <!-- Property detail -->
+  <dialog id="detail" class="modal wide" aria-labelledby="d-title"></dialog>
+
+  <!-- Settings -->
+  <dialog id="settings" class="modal" aria-labelledby="s-title">
+    <form method="dialog" id="settings-form">
+      <div class="modal-head">
+        <h2 id="s-title">Deal assumptions</h2>
+        <button class="icon-btn" value="cancel" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted small">Max offer = ARV &times; rule % &minus; rehab cost. Rehab cost = sq ft &times; the rate for the scope we inferred from the listing remarks. Saved on this device.</p>
+        <div class="form-grid">
+          <label class="field"><span>Rule %</span><input id="s-rule" type="number" min="50" max="90" step="1"></label>
+          <label class="field"><span>Light rehab $/sq ft</span><input id="s-light" type="number" min="0" step="1"></label>
+          <label class="field"><span>Medium rehab $/sq ft</span><input id="s-medium" type="number" min="0" step="1"></label>
+          <label class="field"><span>Heavy rehab $/sq ft</span><input id="s-heavy" type="number" min="0" step="1"></label>
+        </div>
+        <h3 class="sub">Move your statuses between devices</h3>
+        <p class="muted small">Watching / Offered / Passed and your notes are saved in this browser. To see them on your phone too, copy them here and paste them on the other device.</p>
+        <div class="row gap">
+          <button type="button" class="btn" id="s-export">Copy my statuses</button>
+          <button type="button" class="btn" id="s-import">Paste statuses</button>
+        </div>
+        <textarea id="s-transfer" rows="3" placeholder="Paste copied statuses here, then press Paste statuses" hidden></textarea>
+        <p class="small muted" id="s-msg" role="status"></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="s-reset">Reset to defaults</button>
+        <button class="btn btn-primary" value="save" id="s-save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</body>
+</html>
